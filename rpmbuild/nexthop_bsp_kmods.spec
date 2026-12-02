@@ -1,3 +1,10 @@
+# The rpmbuild macros hardcoded __strip to be /usr/bin/strip.
+# Change to /bin/llvm-strip to avoid lto compilation failure.
+%define with_clang %{?using_clang: %{using_clang}} %{?!using_clang: 0}
+%if %{with_clang}
+%define __strip /bin/llvm-strip
+%endif
+
 %define debug_package %{nil}
 %define has_kver %{?rpm_kernel_version: 1} %{?!rpm_kernel_version: 0}
 %if !%{has_kver}
@@ -34,7 +41,11 @@ Nexthop FBOSS BSP Kernel Modules package containing kernel drivers and utilities
 
 %build
 make -C kmods clean KERNELDIR=/lib/modules/%{kver}/build
+%if %{with_clang}
+make CC=clang LD=ld.lld NM=llvm-nm -C kmods KERNELDIR=/lib/modules/%{kver}/build
+%else
 make -C kmods KERNELDIR=/lib/modules/%{kver}/build
+%endif
 
 %install
 # Create installation directories
