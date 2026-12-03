@@ -43,7 +43,8 @@ jobs:
           if ! git merge --no-ff --no-commit "$src"; then
             git rev-parse -q --verify MERGE_HEAD >/dev/null || { echo "::error::Merge of $src failed"; exit 1; }
           fi
-          # Keep the upstream repo's .github files and README; copy neither from Nexthop's repo.
+          # Keep the upstream repo's .github files and README, even if they conflict; copy neither from Nexthop's repo.
+          git rm -r -q --cached --ignore-unmatch -- .github README.md
           git restore --source=HEAD --staged --worktree -- .github README.md
           unmerged=$(git diff --name-only --diff-filter=U)
           if [ -n "$unmerged" ]; then
