@@ -1,3 +1,10 @@
+# The rpmbuild macros hardcoded __strip to be /usr/bin/strip.
+# Change to /bin/llvm-strip to avoid lto compilation failure.
+%define with_clang %{?using_clang: %{using_clang}} %{?!using_clang: 0}
+%if %{with_clang}
+%define __strip /bin/llvm-strip
+%endif
+
 %define debug_package %{nil}
 %define has_kver %{?rpm_kernel_version: 1} %{?!rpm_kernel_version: 0}
 %if !%{has_kver}
@@ -6,10 +13,10 @@
 %define kver %{rpm_kernel_version}
 %global dist %{nil}
 
-Version:        1.0.0
+Version: 2026.12.2
 Release:        1%{?dist}
 # platform_manager looks up the binary subpackage by its full name, for example
-# nexthop_bsp_kmods-6.11.1-1.fboss.el9.x86_64-1.0.0-1.
+# nexthop_bsp_kmods-6.11.1-1.fboss.el9.x86_64-2026.12.2-1.
 Name:           nexthop_bsp_kmods
 Summary:        Nexthop BSP Kernel Modules
 License:        GPLv2
@@ -34,7 +41,11 @@ Nexthop FBOSS BSP Kernel Modules package containing kernel drivers and utilities
 
 %build
 make -C kmods clean KERNELDIR=/lib/modules/%{kver}/build
+%if %{with_clang}
+make CC=clang LD=ld.lld NM=llvm-nm -C kmods KERNELDIR=/lib/modules/%{kver}/build
+%else
 make -C kmods KERNELDIR=/lib/modules/%{kver}/build
+%endif
 
 %install
 # Create installation directories
@@ -96,5 +107,8 @@ fi
 /usr/lib/udev/rules.d/70-nexthop-spd-temp.rules
 
 %changelog
+* Wed Dec 02 2026 Arif Mohammad <marif@nexthop.ai> - 2026.12.2-1
+- Add support for building with clang
+- Switch to CalVer versioning and update source RPM packaging
 * Mon Aug 25 2025 Arif Mohammad <marif@nexthop.ai> - 1.0.0-1
 - Initial package release
