@@ -13,7 +13,7 @@
 %define kver %{rpm_kernel_version}
 %global dist %{nil}
 
-Version: 2026.12.2
+Version: 2026.12.3
 Release:        1%{?dist}
 # platform_manager looks up the binary subpackage by its full name, for example
 # nexthop_bsp_kmods-6.11.1-1.fboss.el9.x86_64-2026.12.2-1.
