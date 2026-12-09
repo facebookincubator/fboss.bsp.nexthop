@@ -108,8 +108,7 @@ fi
 
 %changelog
 * Tue Dec 08 2026 Arif Mohammad <marif@nexthop.ai> - 2026.12.3-1
-- Drive the FPGA I2C masters with the polled AXI IIC driver
-- Share LED colour definitions
+- Drive the FPGA I2C masters with a polling driver
 * Wed Dec 02 2026 Arif Mohammad <marif@nexthop.ai> - 2026.12.2-1
 - Add support for building with clang
 - Switch to CalVer versioning and update source RPM packaging
